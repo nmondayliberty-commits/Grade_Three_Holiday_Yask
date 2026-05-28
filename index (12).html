@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Grammar Quest - Age 10</title>
+    <style>
+        :root {
+            --primary: #4a0e4e;
+            --secondary: #0077b6;
+            --accent: #00b4d8;
+            --bg-gradient: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --text-dark: #2d3748;
+            --text-light: #fff;
+            --success: #2ec4b6;
+            --danger: #e63946;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Animated Watermarks */
+        .watermark {
+            position: absolute;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.08);
+            z-index: 0;
+            user-select: none;
+            pointer-events: none;
+            animation: float 8s ease-in-out infinite alternate;
+        }
+        .wm1 { font-size: 8rem; top: 10%; left: 5%; animation-delay: 0s; }
+        .wm2 { font-size: 6rem; bottom: 15%; right: 5%; animation-delay: 2s; }
+        .wm3 { font-size: 7rem; top: 50%; left: 75%; animation-delay: 4s; }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            100% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        .quiz-container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 900px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 30px;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 3px solid var(--secondary);
+            padding-bottom: 15px;
+        }
+
+        header h1 {
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: #555;
+            font-weight: 600;
+        }
+
+        /* Question Navigation Bar */
+        .nav-grid {
+            display: flex;
+            wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin-bottom: 25px;
+            background: rgba(0,0,0,0.05);
+            padding: 10px;
+            border-radius: 10px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .nav-btn {
+            width: 32px;
+            height: 32px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            background: #fff;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-btn.active {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .nav-btn.answered {
+            background: var(--secondary);
+            color: white;
+        }
+
+        /* Question Styling */
+        .question-box {
+            display: none;
+        }
+
+        .question-box.active {
+            display: block;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tag {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        /* Options */
+        .options-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .option-item {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            font-size: 1.05rem;
+            color: var(--text-dark);
+        }
+
+        .option-item:hover {
+            border-color: var(--accent);
+            background: rgba(0, 180, 216, 0.05);
+            transform: translateX(5px);
+        }
+
+        .option-item.selected {
+            border-color: var(--secondary);
+            background: rgba(0, 119, 182, 0.15);
+            font-weight: 600;
+        }
+
+        .prefix {
+            font-weight: bold;
+            color: var(--secondary);
+            margin-right: 15px;
+            background: #e2e8f0;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .option-item.selected .prefix {
+            background: var(--secondary);
+            color: white;
+        }
+
+        /* Action Buttons */
+        .control-btns {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 20px;
+            border-top: 2px solid #e2e8f0;
+            padding-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-prev {
+            background: #cbd5e1;
+            color: #475569;
+        }
+
+        .btn-prev:hover:not(:disabled) { background: #94a3b8; }
+
+        .btn-next {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-next:hover { background: #005f96; }
+
+        .btn-submit {
+            background: #2ec4b6;
+            color: white;
+        }
+
+        .btn-submit:hover { background: #23a89d; }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Results Sheet Dashboard */
+        #score-sheet {
+            display: none;
+        }
+
+        .score-summary {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #4a0e4e, #0077b6);
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .score-circle {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: white;
+            color: var(--primary);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 15px auto;
+            font-size: 2rem;
+            font-weight: 800;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .score-circle span { font-size: 0.9rem; color: #555; font-weight: normal;}
+
+        .topic-analysis {
+            margin-bottom: 30px;
+        }
+
+        .topic-bar-container {
+            margin-bottom: 12px;
+        }
+
+        .topic-info {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+
+        .bar-outer {
+            background: #e2e8f0;
+            height: 15px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .bar-inner {
+            height: 100%;
+            background: var(--success);
+            width: 0%;
+            transition: width 1s ease-out;
+        }
+
+        .review-section {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+            background: #f8fafc;
+        }
+
+        .review-item {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 10px;
+            border-left: 5px solid #cbd5e1;
+        }
+
+        .review-item.correct { border-left-color: var(--success); }
+        .review-item.incorrect { border-left-color: var(--danger); }
+
+        /* Responsive utilities */
+        @media (max-width: 600px) {
+            .quiz-container { padding: 15px; }
+            header h1 { font-size: 1.6rem; }
+            .btn { padding: 10px 16px; font-size: 0.9rem; }
+            .nav-grid { max-height: 90px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="watermark wm1">Noun</div>
+    <div class="watermark wm2">Verb</div>
+    <div class="watermark wm3">Grammar</div>
+
+    <div class="quiz-container">
+        <header>
+            <h1>Grammar Quest Arena</h1>
+            <p>Mastering Parts of Speech, Sentences, and Vocabulary</p>
+        </header>
+
+        <div class="nav-grid" id="navigation-grid"></div>
+
+        <div id="quiz-contents">
+            <div id="questions-wrapper"></div>
+
+            <div class="control-btns">
+                <button class="btn btn-prev" id="prev-btn" onclick="changeQuestion(-1)">Previous</button>
+                <button class="btn btn-next" id="next-btn" onclick="changeQuestion(1)">Next</button>
+                <button class="btn btn-submit" id="submit-btn" onclick="calculateScore()" style="display: none;">Submit Quiz</button>
+            </div>
+        </div>
+
+        <div id="score-sheet">
+            <div class="score-summary">
+                <h2>Quiz Complete!</h2>
+                <div class="score-circle" id="score-box">0/50<br><span>Score</span></div>
+                <p id="performance-feedback">Great job stretching your brain!</p>
+            </div>
+
+            <h3>Topic Performance Breakdown</h3>
+            <div class="topic-analysis" id="topic-breakdown"></div>
+
+            <h3>Detailed Question Review</h3>
+            <div class="review-section" id="detailed-review"></div>
+            
+            <div style="text-align: center; margin-top: 25px;">
+                <button class="btn btn-next" onclick="window.location.reload()">Try Quiz Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 50 Question bank covering all required topics explicitly mapped
+        const questionsData = [
+            // TOPIC: Homophones, Antonyms & Synonyms (1-9)
+            { type: "Homophones, Antonyms & Synonyms", q: "Which word correctly completes the sentence? 'We could hear the waves crashing on the ______.'", options: ["shore", "sure", "show", "chore", "share"], correct: 0 },
+            { type: "Homophones, Antonyms & Synonyms", q: "Choose the homophone that fits: 'The principal told us that our school followed a strict ______.'", options: ["principal", "principle", "printable", "prince", "prickly"], correct: 1 },
+            { type: "Homophones, Antonyms & Synonyms", q: "What is a synonym for the word 'ANXIOUS'?", options: ["Calm", "Excited", "Nervous", "Sleepy", "Bored"], correct: 2 },
+            { type: "Homophones, Antonyms & Synonyms", q: "Find the antonym of the word 'ANCIENT'.", options: ["Old", "Ruined", "Fragile", "Modern", "Heavy"], correct: 3 },
+            { type: "Homophones, Antonyms & Synonyms", q: "Complete the sentence: 'The wind ______ the dry autumn leaves across the empty yard.'", options: ["blue", "blew", "blow", "blown", "blurs"], correct: 1 },
+            { type: "Homophones, Antonyms & Synonyms", q: "Identify the word that means the opposite of 'GENEROSITY'.", options: ["Kindness", "Greed", "Wealth", "Happiness", "Honesty"], correct: 1 },
+            { type: "Homophones, Antonyms & Synonyms", q: "Scholastic Challenge: Which pair of words are antonyms?", options: ["Gigantic / Huge", "Scatter / Disperse", "Arrive / Depart", "Purchase / Buy", "Cautious / Careful"], correct: 2 },
+            { type: "Homophones, Antonyms & Synonyms", q: "Fill in the blank: 'It is not healthy to eat too ______ sweets before dinner.'", options: ["two", "to", "too", "through", "tutu"], correct: 2 },
+            { type: "Homophones, Antonyms & Synonyms", q: "What is a synonym for 'CONCEAL'?", options: ["Reveal", "Hide", "Build", "Destroy", "Discover"], correct: 1 },
+
+            // TOPIC: Subject and Object in Sentences (10-17)
+            { type: "Subject and Object in Sentences", q: "Identify the underlined OBJECT: 'The hungry children ate the delicious watermelon.'", options: ["The hungry", "children", "ate", "delicious", "watermelon"], correct: 4 },
+            { type: "Subject and Object in Sentences", q: "Identify the SUBJECT in this sentence: 'Down the track sprinted the fast runner.'", options: ["Down the track", "sprinted", "runner", "fast", "the track"], correct: 2 },
+            { type: "Subject and Object in Sentences", q: "In the sentence 'Mrs. Davis taught them a lesson', what part of the sentence is 'them'?", options: ["Subject", "Direct Object", "Indirect Object", "Action Verb", "Predicate Adjective"], correct: 2 },
+            { type: "Subject and Object in Sentences", q: "Sentence Analysis: Identify the bolded component: 'The complex computer program threw **an unexpected error**.'", options: ["Subject", "Direct Object", "Verb", "Preposition", "Adverb"], correct: 1 },
+            { type: "Subject and Object in Sentences", q: "Which pronoun correctly acts as the object? 'The principal rewarded ______ for our clean classroom.'", options: ["we", "they", "us", "he", "she"], correct: 2 },
+            { type: "Subject and Object in Sentences", q: "Find the subject: 'Behind the dense forest bushes hid three small rabbits.'", options: ["bushes", "forest", "hid", "rabbits", "behind"], correct: 3 },
+            { type: "Subject and Object in Sentences", q: "What is the direct object? 'The young artist carefully painted a colorful landscape canvas.'", options: ["artist", "painted", "canvas", "carefully", "colorful"], correct: 2 },
+            { type: "Subject and Object in Sentences", q: "Scholastic Series Question: In 'She threw the ball to Leo,' what function does 'ball' serve?", options: ["Subject", "Direct Object", "Indirect Object", "Predicate Noun", "Linking Verb"], correct: 1 },
+
+            // TOPIC: Identifying Verbs in Sentences (18-25)
+            { type: "Identifying Verbs in Sentences", q: "Identify the main action verb: 'The rescue team scrambled across the rocky cliff.'", options: ["rescue", "team", "scrambled", "across", "rocky"], correct: 2 },
+            { type: "Identifying Verbs in Sentences", q: "Find the HELPING verb: 'The historical museum has opened a new exhibit.'", options: ["historical", "has", "opened", "new", "exhibit"], correct: 1 },
+            { type: "Identifying Verbs in Sentences", q: "Which word is a LINKING verb?", options: ["Appeared", "Baking", "Shouted", "Is", "Nicely"], correct: 3 },
+            { type: "Identifying Verbs in Sentences", q: "Locate all the verbs: 'The small dog barked loudly and chased its tail.'", options: ["dog, tail", "barked", "chased", "barked, chased", "loudly, tail"], correct: 3 },
+            { type: "Identifying Verbs in Sentences", q: "Which word in this sentence is a modal helping verb? 'You must complete your homework tonight.'", options: ["must", "complete", "your", "homework", "tonight"], correct: 0 },
+            { type: "Identifying Verbs in Sentences", q: "Sentence Completion: 'The bright shooting star ______ rapidly across the night sky.'", options: ["glowing", "streaked", "beautiful", "above", "seen"], correct: 1 },
+            { type: "Identifying Verbs in Sentences", q: "Identify the state-of-being verb: 'The fresh chocolate chip cookies smelled wonderful.'", options: ["fresh", "chocolate", "cookies", "smelled", "wonderful"], correct: 3 },
+            { type: "Identifying Verbs in Sentences", q: "What is the verb phrase in: 'The brave astronauts will be traveling to Mars next year.'", options: ["brave astronauts", "will be", "will be traveling", "traveling to", "next year"], correct: 2 },
+
+            // TOPIC: Subject and Predicate (26-33)
+            { type: "Subject and Predicate", q: "What is the COMPLETE PREDICATE of this sentence? 'The old wooden clock on the mantle struck midnight.'", options: ["The old wooden clock", "on the mantle", "struck midnight", "The old wooden clock on the mantle", "midnight"], correct: 2 },
+            { type: "Subject and Predicate", q: "Identify the SIMPLE SUBJECT: 'The energetic black puppy dug a hole in the yard.'", options: ["energetic", "black", "puppy", "dug", "yard"], correct: 2 },
+            { type: "Subject and Predicate", q: "What is the COMPLETE SUBJECT? 'All the eager students in the science club built rockets.'", options: ["All the eager students", "students", "in the science club", "All the eager students in the science club", "built rockets"], correct: 3 },
+            { type: "Subject and Predicate", q: "Identify the SIMPLE PREDICATE: 'The heavy rainstorm flooded the city streets overnight.'", options: ["heavy", "rainstorm", "flooded", "city streets", "overnight"], correct: 2 },
+            { type: "Subject and Predicate", q: "Find the complete predicate: 'My older sister practices her flute for two hours every day.'", options: ["My older sister", "practices", "practices her flute for two hours every day", "her flute", "every day"], correct: 2 },
+            { type: "Subject and Predicate", q: "Scholastic Challenge: In a command like 'Clean your room now!', what is the hidden subject?", options: ["Clean", "room", "now", "The speaker", "You (understood)"], correct: 4 },
+            { type: "Subject and Predicate", q: "Identify the complete subject: 'Several unique species of birds fly south for winter.'", options: ["Several unique species", "Several unique species of birds", "birds", "fly south", "for winter"], correct: 1 },
+            { type: "Subject and Predicate", q: "What is the simple predicate in: 'The loud alarm woke me up early.'", options: ["loud", "alarm", "woke", "woke me up", "early"], correct: 2 },
+
+            // TOPIC: Subject-Verb Agreement (34-41)
+            { type: "Subject-Verb Agreement", q: "Choose the correct verb: 'Neither the teacher nor the students ______ present at the assembly.'", options: ["was", "were", "is", "am", "being"], correct: 1 },
+            { type: "Subject-Verb Agreement", q: "Fill the blank: 'Every one of the puzzle pieces ______ been lost under the sofa.'", options: ["have", "has", "are", "were", "having"], correct: 1 },
+            { type: "Subject-Verb Agreement", q: "Sentence Completion: 'The team of expert doctors ______ meeting in the conference room right now.'", options: ["is", "are", "were", "have", "be"], correct: 0 },
+            { type: "Subject-Verb Agreement", q: "Which sentence shows CORRECT subject-verb agreement?", options: ["The puppies runs fast.", "Both carrots and broccoli is healthy.", "The basket of red apples looks fresh.", "Many kids likes recess.", "She walk to school every morning."], correct: 2 },
+            { type: "Subject-Verb Agreement", q: "Complete the sentence: 'A flock of wild geese ______ flying majestically overhead.'", options: ["were", "are", "was", "be", "been"], correct: 2 },
+            { type: "Subject-Verb Agreement", q: "Fill the blank: 'Either my dad or my uncles ______ cooking dinner tonight.'", options: ["is", "are", "was", "has", "am"], correct: 1 },
+            { type: "Subject-Verb Agreement", q: "Scholastic Series: 'The scissors ______ on the art table where you left them.'", options: ["is", "was", "are", "has", "be"], correct: 2 },
+            { type: "Subject-Verb Agreement", q: "Choose the correct form: 'There ______ many reasons to study for your final exams.'", options: ["is", "was", "are", "has", "be"], correct: 2 },
+
+            // TOPIC: Parts of Speech (42-50)
+            { type: "Parts of Speech", q: "Identify the part of speech of the underlined word: 'Wow! That was an absolutely **incredible** performance.'", options: ["Noun", "Verb", "Adjective", "Adverb", "Conjunction"], correct: 2 },
+            { type: "Parts of Speech", q: "What part of speech modifies a verb, adjective, or another adverb?", options: ["Noun", "Pronoun", "Adjective", "Adverb", "Preposition"], correct: 3 },
+            { type: "Parts of Speech", q: "Find the CONJUNCTION in this sentence: 'We wanted to go swimming, but the pool was closed for repairs.'", options: ["wanted", "swimming", "but", "closed", "for"], correct: 2 },
+            { type: "Parts of Speech", q: "Identify the part of speech of 'under': 'The cat slept peacefully **under** the dining table.'", options: ["Noun", "Adverb", "Preposition", "Interjection", "Conjunction"], correct: 2 },
+            { type: "Parts of Speech", q: "Which word is an abstract noun?", options: ["Table", "Honesty", "Teacher", "Watermelon", "Running"], correct: 1 },
+            { type: "Parts of Speech", q: "Sentence Analysis: What part of speech is 'quickly' in 'The cheetah ran quickly through the grass'?", options: ["Noun", "Adjective", "Adverb", "Verb", "Pronoun"], correct: 2 },
+            { type: "Parts of Speech", q: "What part of speech replaces a noun to avoid repetition?", options: ["Adjective", "Verb", "Preposition", "Pronoun", "Interjection"], correct: 3 },
+            { type: "Parts of Speech", q: "Identify the INTERJECTION: 'Ouch! The sharp thorn on that rose bush pricked my finger.'", options: ["Ouch", "sharp", "rose", "pricked", "my"], correct: 0 },
+            { type: "Parts of Speech", q: "Scholastic Final Challenge: In the sentence 'The iron gate rusted,' what part of speech is 'iron'?", options: ["Noun", "Adjective", "Verb", "Adverb", "Pronoun"], correct: 1 }
+        ];
+
+        let currentQuestionIdx = 0;
+        const userAnswers = new Array(questionsData.length).fill(null);
+
+        // Render Question Buttons Grid
+        const navGrid = document.getElementById('navigation-grid');
+        const wrapper = document.getElementById('questions-wrapper');
+
+        function initQuiz() {
+            questionsData.forEach((qData, i) => {
+                // Navigation button
+                const btn = document.createElement('button');
+                btn.className = 'nav-btn';
+                btn.innerText = i + 1;
+                btn.id = `nav-btn-${i}`;
+                btn.onclick = () => jumpToQuestion(i);
+                navGrid.appendChild(btn);
+
+                // Question HTML structures
+                const qBox = document.createElement('div');
+                qBox.className = `question-box ${i === 0 ? 'active' : ''}`;
+                qBox.id = `q-box-${i}`;
+
+                let optionsHTML = '';
+                const optionPrefixes = ['a', 'b', 'c', 'd', 'e'];
+                qData.options.forEach((opt, optIdx) => {
+                    optionsHTML += `
+                        <li class="option-item" onclick="selectOption(${i}, ${optIdx})" id="opt-${i}-${optIdx}">
+                            <div class="prefix">${optionPrefixes[optIdx].toUpperCase()}</div>
+                            <div class="option-text">${opt}</div>
+                        </li>
+                    `;
+                });
+
+                qBox.innerHTML = `
+                    <div class="tag">${qData.type}</div>
+                    <div class="question-text"><strong>Q${i + 1}.</strong> ${qData.q}</div>
+                    <ul class="options-list">${optionsHTML}</ul>
+                `;
+                wrapper.appendChild(qBox);
+            });
+            updateNavUI();
+        }
+
+        function jumpToQuestion(idx) {
+            document.getElementById(`q-box-${currentQuestionIdx}`).classList.remove('active');
+            currentQuestionIdx = idx;
+            document.getElementById(`q-box-${currentQuestionIdx}`).classList.add('active');
+            updateNavUI();
+        }
+
+        function changeQuestion(step) {
+            const nextIdx = currentQuestionIdx + step;
+            if (nextIdx >= 0 && nextIdx < questionsData.length) {
+                jumpToQuestion(nextIdx);
+            }
+        }
+
+        function selectOption(qIdx, optIdx) {
+            userAnswers[qIdx] = optIdx;
+            
+            // Clear previous selections UI
+            const options = document.querySelectorAll(`#q-box-${qIdx} .option-item`);
+            options.forEach(opt => opt.classList.remove('selected'));
+
+            // Select clicked option
+            document.getElementById(`opt-${qIdx}-${optIdx}`).classList.add('selected');
+            
+            updateNavUI();
+        }
+
+        function updateNavUI() {
+            // Update active indicators and states
+            questionsData.forEach((_, i) => {
+                const btn = document.getElementById(`nav-btn-${i}`);
+                btn.className = 'nav-btn';
+                if (i === currentQuestionIdx) btn.classList.add('active');
+                else if (userAnswers[i] !== null) btn.classList.add('answered');
+            });
+
+            // Adjust Footer Buttons
+            document.getElementById('prev-btn').disabled = currentQuestionIdx === 0;
+            if (currentQuestionIdx === questionsData.length - 1) {
+                document.getElementById('next-btn').style.display = 'none';
+                document.getElementById('submit-btn').style.display = 'inline-block';
+            } else {
+                document.getElementById('next-btn').style.display = 'inline-block';
+                document.getElementById('submit-btn').style.display = 'none';
+            }
+        }
+
+        function calculateScore() {
+            let score = 0;
+            const topicScores = {};
+            const topicTotals = {};
+
+            // Initialize topic tracking data
+            questionsData.forEach(q => {
+                if(!topicScores[q.type]) {
+                    topicScores[q.type] = 0;
+                    topicTotals[q.type] = 0;
+                }
+                topicTotals[q.type]++;
+            });
+
+            let reviewHTML = '';
+            const prefixes = ['A', 'B', 'C', 'D', 'E'];
+
+            questionsData.forEach((q, i) => {
+                const isCorrect = userAnswers[i] === q.correct;
+                if(isCorrect) {
+                    score++;
+                    topicScores[q.type]++;
+                }
+
+                reviewHTML += `
+                    <div class="review-item ${isCorrect ? 'correct' : 'incorrect'}">
+                        <strong>Question ${i+1}: ${q.q}</strong><br>
+                        <span style="color:#555;">Your Answer: ${userAnswers[i] !== null ? prefixes[userAnswers[i]] + ') ' + q.options[userAnswers[i]] : 'Skipped'}</span><br>
+                        <span style="color:var(--success); font-weight:bold;">Correct Answer: ${prefixes[q.correct]}) ${q.options[q.correct]}</span>
+                    </div>
+                `;
+            });
+
+            // Show Results View Container
+            document.getElementById('quiz-contents').style.display = 'none';
+            navGrid.style.display = 'none';
+            const sheet = document.getElementById('score-sheet');
+            sheet.style.display = 'block';
+
+            // Display Raw Score
+            document.getElementById('score-box').innerHTML = `${score}/50<br><span>Score</span>`;
+            
+            // Adjust Feedback Text
+            const percentage = (score / 50) * 100;
+            let feedback = "Keep working and practicing grammar structures!";
+            if(percentage >= 90) feedback = "Excellent work! You are a Grammar Mastermind! ✨";
+            else if(percentage >= 70) feedback = "Great job! Your linguistic skills are fantastic!";
+            document.getElementById('performance-feedback').innerText = feedback;
+
+            // Render Topics Graph Performance
+            let breakdownHTML = '';
+            for (let topic in topicTotals) {
+                const percentageTopic = Math.round((topicScores[topic] / topicTotals[topic]) * 100);
+                breakdownHTML += `
+                    <div class="topic-bar-container">
+                        <div class="topic-info">
+                            <span>${topic}</span>
+                            <span>${topicScores[topic]}/${topicTotals[topic]} (${percentageTopic}%)</span>
+                        </div>
+                        <div class="bar-outer">
+                            <div class="bar-inner" style="width: ${percentageTopic}%"></div>
+                        </div>
+                    </div>
+                `;
+            }
+            document.getElementById('topic-breakdown').innerHTML = breakdownHTML;
+            document.getElementById('detailed-review').innerHTML = reviewHTML;
+        }
+
+        // Initialize App on Window Object load
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
